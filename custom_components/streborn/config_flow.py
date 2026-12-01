@@ -1,0 +1,76 @@
+"""Set up ST Reborn from one speaker's address, or from discovery."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import voluptuous as vol
+
+from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.const import CONF_HOST
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
+
+from .api import StrClient, StrError
+from .const import CONF_PORT, DOMAIN
+
+
+class StrConfigFlow(ConfigFlow, domain=DOMAIN):
+    """One entry covers the whole household: the speakers find each other."""
+
+    VERSION = 1
+
+    def __init__(self) -> None:
+        self._host: str | None = None
+        self._port: int | None = None
+        self._name: str | None = None
+
+    async def _probe(self, host: str) -> dict[str, Any]:
+        client = StrClient(async_get_clientsession(self.hass), host)
+        info = await client.probe()
+        self._host, self._port = host, client.port
+        self._name = info.get("friendlyName") or host
+        return info
+
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        await self.async_set_unique_id(DOMAIN)
+        self._abort_if_unique_id_configured()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            try:
+                await self._probe(user_input[CONF_HOST].strip())
+            except StrError:
+                errors["base"] = "cannot_connect"
+            else:
+                return self._create()
+        return self.async_show_form(
+            step_id="user",
+            data_schema=vol.Schema({vol.Required(CONF_HOST): str}),
+            errors=errors,
+        )
+
+    async def async_step_zeroconf(self, discovery_info: ZeroconfServiceInfo) -> ConfigFlowResult:
+        # Any SoundTouch speaker announces _soundtouch._tcp; only one that runs
+        # STR answers the agent's version call, so a stock speaker is ignored.
+        await self.async_set_unique_id(DOMAIN)
+        self._abort_if_unique_id_configured()
+        try:
+            await self._probe(str(discovery_info.ip_address))
+        except StrError:
+            return self.async_abort(reason="not_str")
+        self.context["title_placeholders"] = {"name": self._name}
+        return await self.async_step_confirm()
+
+    async def async_step_confirm(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            return self._create()
+        self._set_confirm_only()
+        return self.async_show_form(
+            step_id="confirm", description_placeholders={"name": self._name or ""}
+        )
+
+    def _create(self) -> ConfigFlowResult:
+        return self.async_create_entry(
+            title="ST Reborn",
+            data={CONF_HOST: self._host, CONF_PORT: self._port},
+        )

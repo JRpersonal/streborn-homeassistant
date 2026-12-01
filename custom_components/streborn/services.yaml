@@ -1,0 +1,51 @@
+save_preset:
+  target:
+    entity:
+      integration: streborn
+      domain: media_player
+  fields:
+    slot:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 12
+          mode: box
+
+add_favourite:
+  target:
+    entity:
+      integration: streborn
+      domain: media_player
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+    url:
+      required: true
+      selector:
+        text:
+          type: url
+
+play_url:
+  target:
+    entity:
+      integration: streborn
+      domain: media_player
+  fields:
+    url:
+      required: true
+      selector:
+        text:
+          type: url
+    title:
+      selector:
+        text:
+    codec:
+      selector:
+        select:
+          options:
+            - "MP3"
+            - "AAC"
+            - "AAC+"

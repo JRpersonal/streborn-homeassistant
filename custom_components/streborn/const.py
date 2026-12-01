@@ -1,0 +1,37 @@
+"""Constants for the ST Reborn integration."""
+
+from datetime import timedelta
+
+DOMAIN = "streborn"
+
+CONF_PORT = "port"
+
+# The agent always listens on :8888, but the BCO/whitelisted chassis (Portable,
+# some SoundTouch 20 and 30) refuse that port from the LAN and are reached on
+# :17008 instead. Same API on both. :17008 first, as STR's own docs advise.
+PORTS = (17008, 8888)
+
+# Polling. A speaker that plays is read every few seconds so the card follows
+# the track. A speaker in standby is read once a minute, and only its
+# now-playing: STR's rule is that nothing it ships may keep a speaker out of
+# deep standby, and traffic to the speaker is still a suspect for exactly that.
+SCAN_ACTIVE = timedelta(seconds=5)
+SCAN_STANDBY = timedelta(seconds=60)
+
+# How often the household is re-read from a speaker's peer list, so a speaker
+# added later shows up without touching the integration.
+PEER_REFRESH = timedelta(minutes=10)
+
+# Polls (at the active rate) between reads of things that rarely change.
+ZONE_EVERY = 6  # 30 s
+PRESETS_EVERY = 60  # 5 min
+INPUTS_EVERY = 360  # 30 min
+
+ATTR_PRESET_SLOT = "preset_slot"
+ATTR_STATION = "station"
+
+SERVICE_SAVE_PRESET = "save_preset"
+SERVICE_ADD_FAVOURITE = "add_favourite"
+SERVICE_PLAY_URL = "play_url"
+
+RADIO_BROWSER_API = "https://all.api.radio-browser.info/json/stations/byuuid/"

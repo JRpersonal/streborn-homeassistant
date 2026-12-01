@@ -1,0 +1,71 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "ST Reborn",
+        "description": "Enter the address of one speaker that runs ST Reborn. The other speakers in your home are found from it.",
+        "data": {
+          "host": "Speaker address"
+        },
+        "data_description": {
+          "host": "The speaker's IP address, for example 192.168.1.20. The ST Reborn app shows it under Settings."
+        }
+      },
+      "confirm": {
+        "description": "Add {name} and every other ST Reborn speaker it knows?"
+      }
+    },
+    "error": {
+      "cannot_connect": "No ST Reborn speaker answers at that address. A SoundTouch speaker without ST Reborn installed cannot be added here."
+    },
+    "abort": {
+      "already_configured": "ST Reborn is already set up. New speakers are added on their own within ten minutes.",
+      "not_str": "This SoundTouch speaker does not run ST Reborn."
+    }
+  },
+  "services": {
+    "save_preset": {
+      "name": "Save to a preset key",
+      "description": "Keeps what the speaker plays right now on a preset key.",
+      "fields": {
+        "slot": {
+          "name": "Key",
+          "description": "1 to 6 are the speaker's keys, 7 to 12 the second row (double press)."
+        }
+      }
+    },
+    "add_favourite": {
+      "name": "Add a station to the favourites",
+      "description": "Adds a stream address of your own to the ST Reborn favourites of every speaker and the app.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "How the station is shown."
+        },
+        "url": {
+          "name": "Stream address",
+          "description": "The http or https address of the stream."
+        }
+      }
+    },
+    "play_url": {
+      "name": "Play a stream",
+      "description": "Plays any internet radio stream on the speaker.",
+      "fields": {
+        "url": {
+          "name": "Stream address",
+          "description": "The http or https address of the stream."
+        },
+        "title": {
+          "name": "Title",
+          "description": "The name the speaker shows."
+        },
+        "codec": {
+          "name": "Codec",
+          "description": "MP3, AAC or AAC+. An AAC+ stream started without it can stay silent."
+        }
+      }
+    }
+  }
+}

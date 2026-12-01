@@ -1,0 +1,14 @@
+{
+  "domain": "streborn",
+  "name": "ST Reborn",
+  "codeowners": ["@JRpersonal"],
+  "config_flow": true,
+  "dependencies": ["media_source"],
+  "documentation": "https://github.com/JRpersonal/streborn-homeassistant",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/JRpersonal/streborn-homeassistant/issues",
+  "requirements": [],
+  "version": "0.1.0",
+  "zeroconf": ["_soundtouch._tcp.local.", "_streborn._tcp.local."]
+}

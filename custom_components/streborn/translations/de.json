@@ -1,0 +1,71 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "ST Reborn",
+        "description": "Gib die Adresse eines Lautsprechers ein, auf dem ST Reborn läuft. Die anderen Lautsprecher bei dir zu Hause werden darüber gefunden.",
+        "data": {
+          "host": "Adresse des Lautsprechers"
+        },
+        "data_description": {
+          "host": "Die IP-Adresse des Lautsprechers, zum Beispiel 192.168.1.20. Die ST Reborn App zeigt sie unter Einstellungen."
+        }
+      },
+      "confirm": {
+        "description": "{name} und alle anderen ST Reborn Lautsprecher hinzufügen, die er kennt?"
+      }
+    },
+    "error": {
+      "cannot_connect": "Unter dieser Adresse antwortet kein ST Reborn Lautsprecher. Ein SoundTouch ohne ST Reborn lässt sich hier nicht hinzufügen."
+    },
+    "abort": {
+      "already_configured": "ST Reborn ist schon eingerichtet. Neue Lautsprecher kommen innerhalb von zehn Minuten von selbst dazu.",
+      "not_str": "Auf diesem SoundTouch läuft kein ST Reborn."
+    }
+  },
+  "services": {
+    "save_preset": {
+      "name": "Auf eine Stationstaste speichern",
+      "description": "Legt das, was der Lautsprecher gerade spielt, auf eine Stationstaste.",
+      "fields": {
+        "slot": {
+          "name": "Taste",
+          "description": "1 bis 6 sind die Tasten am Lautsprecher, 7 bis 12 die zweite Reihe (Doppeldruck)."
+        }
+      }
+    },
+    "add_favourite": {
+      "name": "Sender zu den Favoriten hinzufügen",
+      "description": "Fügt eine eigene Streamadresse zu den ST Reborn Favoriten aller Lautsprecher und der App hinzu.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "So wird der Sender angezeigt."
+        },
+        "url": {
+          "name": "Streamadresse",
+          "description": "Die http- oder https-Adresse des Streams."
+        }
+      }
+    },
+    "play_url": {
+      "name": "Stream abspielen",
+      "description": "Spielt einen beliebigen Internetradio-Stream auf dem Lautsprecher.",
+      "fields": {
+        "url": {
+          "name": "Streamadresse",
+          "description": "Die http- oder https-Adresse des Streams."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Der Name, den der Lautsprecher anzeigt."
+        },
+        "codec": {
+          "name": "Codec",
+          "description": "MP3, AAC oder AAC+. Ein AAC+-Stream ohne diese Angabe kann stumm bleiben."
+        }
+      }
+    }
+  }
+}
