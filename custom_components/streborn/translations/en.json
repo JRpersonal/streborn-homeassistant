@@ -82,11 +82,11 @@
   "selector": {
     "keys": {
       "options": {
-        "thumbsUp": "Thumbs up",
-        "thumbsDown": "Thumbs down",
+        "thumbs_up": "Thumbs up",
+        "thumbs_down": "Thumbs down",
         "prev": "Previous",
         "next": "Next",
-        "playPause": "Play/Pause",
+        "play_pause": "Play/Pause",
         "preset1": "Preset 1",
         "preset2": "Preset 2",
         "preset3": "Preset 3",
@@ -105,11 +105,11 @@
         "state_attributes": {
           "event_type": {
             "state": {
-              "thumbsUp": "Thumbs up",
-              "thumbsDown": "Thumbs down",
+              "thumbs_up": "Thumbs up",
+              "thumbs_down": "Thumbs down",
               "prev": "Previous",
               "next": "Next",
-              "playPause": "Play/Pause",
+              "play_pause": "Play/Pause",
               "preset1": "Preset 1",
               "preset2": "Preset 2",
               "preset3": "Preset 3",

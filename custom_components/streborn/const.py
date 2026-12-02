@@ -8,15 +8,16 @@ CONF_PORT = "port"
 CONF_KEYS = "keys"
 
 # The remote keys STR can fire a webhook for (internal/webhooks in STR), in the
-# order the options list them. Thumbs, previous, next and play/pause come from
-# the speaker's own key trace; the preset keys, AUX and power from the speaker's
-# key and source events.
+# order the options list them, by the names Home Assistant uses for them (event
+# types and translation keys must be lower case). Thumbs, previous, next and
+# play/pause come from the speaker's own key trace; the preset keys, AUX and
+# power from the speaker's key and source events.
 KEYS = (
-    "thumbsUp",
-    "thumbsDown",
+    "thumbs_up",
+    "thumbs_down",
     "prev",
     "next",
-    "playPause",
+    "play_pause",
     "preset1",
     "preset2",
     "preset3",
@@ -26,6 +27,9 @@ KEYS = (
     "aux",
     "power",
 )
+
+# STR's id for a key where it differs from the name here.
+STR_KEY = {"thumbs_up": "thumbsUp", "thumbs_down": "thumbsDown", "play_pause": "playPause"}
 
 # The agent always listens on :8888, but the BCO/whitelisted chassis (Portable,
 # some SoundTouch 20 and 30) refuse that port from the LAN and are reached on

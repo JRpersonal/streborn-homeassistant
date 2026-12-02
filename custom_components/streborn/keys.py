@@ -43,7 +43,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.network import NoURLAvailableError, get_url
 
 from .api import StrClient, StrError
-from .const import CONF_KEYS, DOMAIN, KEYS
+from .const import CONF_KEYS, DOMAIN, KEYS, STR_KEY
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -183,7 +183,8 @@ class KeyLink:
         changed = False
 
         for key in KEYS:
-            cur = buttons.get(key)
+            sid = STR_KEY.get(key, key)
+            cur = buttons.get(sid)
             ours = isinstance(cur, dict) and self.marker in (cur.get("url") or "")
             reason = None
             if key in self.keys:
@@ -191,16 +192,16 @@ class KeyLink:
                     reason = NOT_LINKED_NO_URL
                 elif _configured(cur) and not ours:
                     reason = NOT_LINKED_WEBHOOK
-                elif key in ("thumbsUp", "thumbsDown") and legacy_thumbs:
+                elif sid in ("thumbsUp", "thumbsDown") and legacy_thumbs:
                     reason = NOT_LINKED_WEBHOOK
-                elif taken_by_group.get(key):
+                elif taken_by_group.get(sid):
                     reason = NOT_LINKED_GROUP_KEY
-                elif taken_by_action.get(key):
+                elif taken_by_action.get(sid):
                     reason = NOT_LINKED_KEY_ACTION
             if key in self.keys and reason is None:
                 want = self._action(url, key, device_id)
                 if cur != want:
-                    buttons[key] = want
+                    buttons[sid] = want
                     changed = True
                 linked.append(key)
                 continue
@@ -209,7 +210,7 @@ class KeyLink:
             if ours and reason != NOT_LINKED_NO_URL:
                 # Not wanted any more, or now taken by something STR does
                 # itself: a binding of ours that would never fire goes.
-                del buttons[key]
+                del buttons[sid]
                 changed = True
 
         if changed:

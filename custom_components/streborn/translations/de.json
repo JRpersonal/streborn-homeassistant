@@ -82,11 +82,11 @@
   "selector": {
     "keys": {
       "options": {
-        "thumbsUp": "Daumen hoch",
-        "thumbsDown": "Daumen runter",
+        "thumbs_up": "Daumen hoch",
+        "thumbs_down": "Daumen runter",
         "prev": "Zurück",
         "next": "Weiter",
-        "playPause": "Play/Pause",
+        "play_pause": "Play/Pause",
         "preset1": "Taste 1",
         "preset2": "Taste 2",
         "preset3": "Taste 3",
@@ -105,11 +105,11 @@
         "state_attributes": {
           "event_type": {
             "state": {
-              "thumbsUp": "Daumen hoch",
-              "thumbsDown": "Daumen runter",
+              "thumbs_up": "Daumen hoch",
+              "thumbs_down": "Daumen runter",
               "prev": "Zurück",
               "next": "Weiter",
-              "playPause": "Play/Pause",
+              "play_pause": "Play/Pause",
               "preset1": "Taste 1",
               "preset2": "Taste 2",
               "preset3": "Taste 3",
