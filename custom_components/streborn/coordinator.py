@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import urlparse
 
 from homeassistant.config_entries import ConfigEntry
@@ -23,6 +23,9 @@ from .const import (
     SCAN_STANDBY,
     ZONE_EVERY,
 )
+
+if TYPE_CHECKING:
+    from .keys import KeyLink
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -213,6 +216,8 @@ class StrHousehold:
         self.seed_port = port
         self.speakers: dict[str, StrSpeaker] = {}
         self._listeners: list[Callable[[list[StrSpeaker]], None]] = []
+        # The remote key bindings (keys.py), set before async_setup.
+        self.keys: KeyLink | None = None
 
     async def async_setup(self) -> None:
         seed = StrClient(async_get_clientsession(self.hass), self.seed_host, self.seed_port)
@@ -223,6 +228,17 @@ class StrHousehold:
         self.entry.async_on_unload(
             async_track_time_interval(self.hass, self._periodic_peers, PEER_REFRESH)
         )
+        # Once at every start, also with no keys picked: that pass removes
+        # bindings of keys taken out of the options.
+        self.entry.async_create_background_task(
+            self.hass, self.async_link_keys(), f"{DOMAIN} link remote keys"
+        )
+
+    async def async_link_keys(self, speakers: list[StrSpeaker] | None = None) -> None:
+        if self.keys is None:
+            return
+        for spk in speakers if speakers is not None else list(self.speakers.values()):
+            await self.keys.async_link(spk.client, spk.device_id)
 
     @callback
     def async_add_listener(self, cb: Callable[[list[StrSpeaker]], None]) -> None:
@@ -245,6 +261,12 @@ class StrHousehold:
 
     async def _periodic_peers(self, _now) -> None:
         await self.async_refresh_peers()
+        # Again every ten minutes while keys are picked: a speaker that was
+        # off is linked once it is back, a key given another job in the
+        # ST Reborn app shows up as not linked, and a new address of Home
+        # Assistant reaches the speakers.
+        if self.keys is not None and self.keys.keys:
+            await self.async_link_keys()
 
     async def async_refresh_peers(self) -> None:
         peers = None
@@ -277,6 +299,8 @@ class StrHousehold:
         if new:
             for cb in self._listeners:
                 cb(new)
+            if self.keys is not None and self.keys.keys:
+                await self.async_link_keys(new)
 
     def _add(self, device_id: str, name: str, host: str, port: int | None) -> StrSpeaker | None:
         if device_id in self.speakers:

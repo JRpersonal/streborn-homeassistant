@@ -67,5 +67,61 @@
         }
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Tasten der Fernbedienung",
+        "description": "Wähle die Tasten der Fernbedienungen, deren Druck bei Home Assistant ankommen soll. Jeder Lautsprecher bekommt dann eine Entität Fernbedienung, die bei jedem Druck ein Ereignis für deine Automationen auslöst. Der Lautsprecher macht weiter, was die Taste sonst macht.\n\nEine Taste, die schon einen eigenen Webhook oder in der ST Reborn App eine andere Aufgabe hat (Gruppentaste, Schlaf, Bass oder Schlummern), bleibt unangetastet und steht bei der Entität unter nicht verknüpft. Eine verknüpfte Daumentaste speichert auf diesem Lautsprecher keine Songs mehr in deinen Spotify-Lieblingssongs.",
+        "data": {
+          "keys": "Tasten"
+        }
+      }
+    }
+  },
+  "selector": {
+    "keys": {
+      "options": {
+        "thumbsUp": "Daumen hoch",
+        "thumbsDown": "Daumen runter",
+        "prev": "Zurück",
+        "next": "Weiter",
+        "playPause": "Play/Pause",
+        "preset1": "Taste 1",
+        "preset2": "Taste 2",
+        "preset3": "Taste 3",
+        "preset4": "Taste 4",
+        "preset5": "Taste 5",
+        "preset6": "Taste 6",
+        "aux": "AUX",
+        "power": "Ein/Aus"
+      }
+    }
+  },
+  "entity": {
+    "event": {
+      "remote": {
+        "name": "Fernbedienung",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "thumbsUp": "Daumen hoch",
+              "thumbsDown": "Daumen runter",
+              "prev": "Zurück",
+              "next": "Weiter",
+              "playPause": "Play/Pause",
+              "preset1": "Taste 1",
+              "preset2": "Taste 2",
+              "preset3": "Taste 3",
+              "preset4": "Taste 4",
+              "preset5": "Taste 5",
+              "preset6": "Taste 6",
+              "aux": "AUX",
+              "power": "Ein/Aus"
+            }
+          }
+        }
+      }
+    }
   }
 }

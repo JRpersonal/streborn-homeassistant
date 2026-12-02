@@ -67,5 +67,61 @@
         }
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Remote keys",
+        "description": "Pick the keys of the speakers' remotes whose presses should reach Home Assistant. Every speaker then gets a Remote entity that fires an event for each press, for your automations. The speaker still does what the key does.\n\nA key that already has a webhook of your own, or another job in the ST Reborn app (a group key, sleep, bass or snooze), is left alone and listed as not linked on the Remote entity. A linked thumbs key no longer saves songs to your Spotify Liked Songs on that speaker.",
+        "data": {
+          "keys": "Keys"
+        }
+      }
+    }
+  },
+  "selector": {
+    "keys": {
+      "options": {
+        "thumbsUp": "Thumbs up",
+        "thumbsDown": "Thumbs down",
+        "prev": "Previous",
+        "next": "Next",
+        "playPause": "Play/Pause",
+        "preset1": "Preset 1",
+        "preset2": "Preset 2",
+        "preset3": "Preset 3",
+        "preset4": "Preset 4",
+        "preset5": "Preset 5",
+        "preset6": "Preset 6",
+        "aux": "AUX",
+        "power": "Power"
+      }
+    }
+  },
+  "entity": {
+    "event": {
+      "remote": {
+        "name": "Remote",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "thumbsUp": "Thumbs up",
+              "thumbsDown": "Thumbs down",
+              "prev": "Previous",
+              "next": "Next",
+              "playPause": "Play/Pause",
+              "preset1": "Preset 1",
+              "preset2": "Preset 2",
+              "preset3": "Preset 3",
+              "preset4": "Preset 4",
+              "preset5": "Preset 5",
+              "preset6": "Preset 6",
+              "aux": "AUX",
+              "power": "Power"
+            }
+          }
+        }
+      }
+    }
   }
 }

@@ -13,6 +13,24 @@ One media player per speaker, found from a single address: STR speakers know eac
 - **Announcements.** Home Assistant's text to speech is spoken on the speaker, and what played before comes back afterwards.
 - **Groups.** Home Assistant's Join and Unjoin form and dissolve SoundTouch groups.
 - **Actions.** `streborn.save_preset` keeps what plays on a preset key, `streborn.play_url` plays a stream with a name and codec.
+- **Remote keys** (since 0.2.0). The keys of the speakers' remotes as automation triggers, see below.
+
+## Remote keys
+
+Settings, Devices and services, ST Reborn, **Configure**: pick the keys whose presses should reach Home Assistant. Thumbs up and down, previous, next, play/pause, the six preset keys, AUX and power can be picked. Every speaker then gets a **Remote** entity, an event entity that fires on each press with the key as its event type. Use it as the trigger of an automation ("Remote" of the speaker, event type "Thumbs up").
+
+The speaker still does what the key does: a preset plays, Next skips, AUX switches over. The event comes on top.
+
+What the integration does on the speakers: it points the picked keys at a webhook of your Home Assistant, in STR's own webhook settings. It never overwrites what is already there:
+
+- A key with a webhook of your own (set in the ST Reborn app) stays as it is.
+- A key STR already gives another job (a group key, or a sleep, bass or snooze key action) stays as it is too.
+
+Such keys are listed with the reason in the Remote entity's `not_linked` attribute. Keys you take out of the selection, and all keys when you remove the integration, are taken off the speakers again.
+
+A thumbs key with nothing on it saves the playing Spotify song to your Liked Songs (thumbs down removes it). Linking it to Home Assistant replaces that on the speaker.
+
+The speakers have to reach Home Assistant on your network: the integration uses its local address (Settings, System, Network).
 
 ## Install
 

@@ -5,6 +5,27 @@ from datetime import timedelta
 DOMAIN = "streborn"
 
 CONF_PORT = "port"
+CONF_KEYS = "keys"
+
+# The remote keys STR can fire a webhook for (internal/webhooks in STR), in the
+# order the options list them. Thumbs, previous, next and play/pause come from
+# the speaker's own key trace; the preset keys, AUX and power from the speaker's
+# key and source events.
+KEYS = (
+    "thumbsUp",
+    "thumbsDown",
+    "prev",
+    "next",
+    "playPause",
+    "preset1",
+    "preset2",
+    "preset3",
+    "preset4",
+    "preset5",
+    "preset6",
+    "aux",
+    "power",
+)
 
 # The agent always listens on :8888, but the BCO/whitelisted chassis (Portable,
 # some SoundTouch 20 and 30) refuse that port from the LAN and are reached on

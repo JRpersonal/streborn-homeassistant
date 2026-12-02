@@ -6,19 +6,36 @@ from typing import Any
 
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
-from homeassistant.const import CONF_HOST
+from homeassistant.components import webhook
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlow,
+)
+from homeassistant.const import CONF_HOST, CONF_WEBHOOK_ID
+from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.selector import (
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+)
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
 from .api import StrClient, StrError
-from .const import CONF_PORT, DOMAIN
+from .const import CONF_KEYS, CONF_PORT, DOMAIN, KEYS
 
 
 class StrConfigFlow(ConfigFlow, domain=DOMAIN):
     """One entry covers the whole household: the speakers find each other."""
 
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+        return StrOptionsFlow()
 
     def __init__(self) -> None:
         self._host: str | None = None
@@ -72,5 +89,34 @@ class StrConfigFlow(ConfigFlow, domain=DOMAIN):
     def _create(self) -> ConfigFlowResult:
         return self.async_create_entry(
             title="ST Reborn",
-            data={CONF_HOST: self._host, CONF_PORT: self._port},
+            data={
+                CONF_HOST: self._host,
+                CONF_PORT: self._port,
+                CONF_WEBHOOK_ID: webhook.async_generate_id(),
+            },
+        )
+
+
+class StrOptionsFlow(OptionsFlow):
+    """Which keys of the speakers' remotes reach Home Assistant."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            keys = [k for k in KEYS if k in user_input.get(CONF_KEYS, [])]
+            return self.async_create_entry(data={CONF_KEYS: keys})
+        current = [k for k in self.config_entry.options.get(CONF_KEYS, []) if k in KEYS]
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(CONF_KEYS, default=current): SelectSelector(
+                        SelectSelectorConfig(
+                            options=list(KEYS),
+                            multiple=True,
+                            mode=SelectSelectorMode.LIST,
+                            translation_key=CONF_KEYS,
+                        )
+                    )
+                }
+            ),
         )
