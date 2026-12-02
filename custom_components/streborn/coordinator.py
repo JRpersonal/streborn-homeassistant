@@ -76,6 +76,9 @@ class StrSpeaker(DataUpdateCoordinator[dict[str, Any]]):
         self.presets: list[dict[str, Any]] = []
         self.inputs: list[dict[str, str]] = []
         self.zone: dict[str, Any] = {}
+        # Set by a join or unjoin: read the zone on the next poll the speaker
+        # is awake for, instead of waiting for the regular zone tick.
+        self.zone_due = False
         self._tick = 0
         self._probed = False
         # Set by the media player once Home Assistant gave it an id; groups
@@ -155,9 +158,15 @@ class StrSpeaker(DataUpdateCoordinator[dict[str, Any]]):
             data["volume"] = await self.client.get("/api/box/volume")
         tick = self._tick
         self._tick += 1
-        if not standby and (tick % ZONE_EVERY == 0 or self.zone.get("members")):
+        if standby:
+            # A speaker in standby plays in no group. A member that left one
+            # goes to standby at once, and the zone is not read in standby, so
+            # without this it would keep listing its old group.
+            self.zone = {}
+        elif self.zone_due or tick % ZONE_EVERY == 0 or self.zone.get("members"):
             try:
                 self.zone = await self.client.get("/api/box/zone") or {}
+                self.zone_due = False
             except StrError as err:
                 _LOGGER.debug("%s: zone read failed: %s", self.speaker_name, err)
         if not self.presets or tick % PRESETS_EVERY == 0:
@@ -222,6 +231,15 @@ class StrHousehold:
     def speaker_by_ip(self, ip: str) -> StrSpeaker | None:
         for spk in self.speakers.values():
             if spk.host == ip:
+                return spk
+        return None
+
+    def speaker_by_device_id(self, device_id: str) -> StrSpeaker | None:
+        want = (device_id or "").upper()
+        if not want:
+            return None
+        for spk in self.speakers.values():
+            if (spk.device_id or "").upper() == want:
                 return spk
         return None
 

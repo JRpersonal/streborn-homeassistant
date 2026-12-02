@@ -271,7 +271,14 @@ class StrMediaPlayer(CoordinatorEntity[StrSpeaker], MediaPlayerEntity):
         if not members:
             return None
         ips: list[str] = []
+        # A member's zone names the master by its address (senderIP). The
+        # master's own zone has no senderIP, only its device ID, so the master
+        # is found by that and still comes first in the list.
         master_ip = zone.get("senderIP")
+        if not master_ip:
+            master = self._household.speaker_by_device_id(zone.get("master", ""))
+            if master:
+                master_ip = master.host
         if master_ip:
             ips.append(master_ip)
         for m in members:
@@ -389,7 +396,10 @@ class StrMediaPlayer(CoordinatorEntity[StrSpeaker], MediaPlayerEntity):
             "slaves": [{"deviceID": s.device_id, "ip": s.host} for s in slaves.values()],
         }
         await self._do("POST", "/api/box/zone", body, timeout=60)
+        me.zone_due = True
+        await me.async_request_refresh()
         for spk in slaves.values():
+            spk.zone_due = True
             await spk.async_request_refresh()
 
     async def async_unjoin_player(self) -> None:
@@ -397,7 +407,14 @@ class StrMediaPlayer(CoordinatorEntity[StrSpeaker], MediaPlayerEntity):
         zone = me.zone or {}
         master_ip = zone.get("senderIP") or me.host
         if master_ip == me.host:
+            members = [
+                self._household.speaker_by_ip(m.get("ip", ""))
+                for m in zone.get("members") or []
+            ]
             await self._do("DELETE", "/api/box/zone", timeout=60)
+            for spk in [me, *[m for m in members if m]]:
+                spk.zone_due = True
+                await spk.async_request_refresh()
             return
         master = self._household.speaker_by_ip(master_ip)
         if master is None:
@@ -417,8 +434,9 @@ class StrMediaPlayer(CoordinatorEntity[StrSpeaker], MediaPlayerEntity):
                 await master.client.delete("/api/box/zone", timeout=60)
         except StrError as err:
             raise HomeAssistantError(str(err)) from err
-        await master.async_request_refresh()
-        await me.async_request_refresh()
+        for spk in (master, me):
+            spk.zone_due = True
+            await spk.async_request_refresh()
 
     # ---- playing things -----------------------------------------------------
 
