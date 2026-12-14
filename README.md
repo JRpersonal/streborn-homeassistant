@@ -62,7 +62,7 @@ actions:
 
 Use your speaker's Remote entity and its Music Assistant player in place of the two example names. The trigger reacts to every press, and the condition picks the key, so pressing the same key twice in a row works too.
 
-On a key that still holds a station, the speaker would start that station by itself before the event arrives. ST Reborn releases after v1.17.3 stop that. With v1.17.3 or older, clear the station from the key in the ST Reborn app first.
+This needs an ST Reborn release newer than v1.17.3 on the speakers. With v1.17.3 or older, the speaker still starts what the key holds by itself: a station saved on the key plays, and the speaker's own start can stop what the automation plays right after the press.
 
 ## Install
 
