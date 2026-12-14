@@ -13,7 +13,7 @@ One media player per speaker, found from a single address: STR speakers know eac
 - **Announcements.** Home Assistant's text to speech is spoken on the speaker, and what played before comes back afterwards.
 - **Groups.** Home Assistant's Join and Unjoin form and dissolve SoundTouch groups.
 - **Actions.** `streborn.save_preset` keeps what plays on a preset key, `streborn.play_url` plays a stream with a name and codec.
-- **Remote keys** (since 0.2.0). The keys of the speakers' remotes as automation triggers, see below.
+- **Remote keys** (since 0.2.0). The keys of the speakers' remotes as automation triggers, see below. Since 0.3.0 a preset key can be handed over to Home Assistant completely, for example to start a Music Assistant playlist.
 
 ## Remote keys
 
@@ -31,6 +31,38 @@ Such keys are listed with the reason in the Remote entity's `not_linked` attribu
 A thumbs key with nothing on it saves the playing Spotify song to your Liked Songs (thumbs down removes it). Linking it to Home Assistant replaces that on the speaker.
 
 The speakers have to reach Home Assistant on your network: the integration uses its local address (Settings, System, Network).
+
+## Play a Music Assistant playlist from a preset key
+
+A preset key can start anything Home Assistant can play, such as a playlist from Music Assistant (Apple Music, Tidal, your own library or any other source Music Assistant has). The stream and the service account stay with Music Assistant; ST Reborn only reports the press.
+
+1. Settings, Devices and services, ST Reborn, **Configure**. Under **Preset keys Home Assistant takes over**, pick the key, for example Preset 3. A press of that key then plays nothing on the speaker by itself, and the Remote entity fires the event. A station saved on the key stays in ST Reborn and comes back when you take the key out of the list.
+2. In Music Assistant, the speaker has to be one of its players (Music Assistant's own SoundTouch or DLNA player). The Music Assistant integration shows it in Home Assistant as a media player of its own.
+3. Add an automation:
+
+```yaml
+alias: Preset 3 plays my playlist
+triggers:
+  - trigger: state
+    entity_id: event.living_room_remote
+    not_from: unavailable
+conditions:
+  - condition: state
+    entity_id: event.living_room_remote
+    attribute: event_type
+    state: preset3
+actions:
+  - action: music_assistant.play_media
+    target:
+      entity_id: media_player.living_room_music_assistant
+    data:
+      media_id: My playlist
+      media_type: playlist
+```
+
+Use your speaker's Remote entity and its Music Assistant player in place of the two example names. The trigger reacts to every press, and the condition picks the key, so pressing the same key twice in a row works too.
+
+On a key that still holds a station, the speaker would start that station by itself before the event arrives. ST Reborn releases after v1.17.3 stop that. With v1.17.3 or older, clear the station from the key in the ST Reborn app first.
 
 ## Install
 

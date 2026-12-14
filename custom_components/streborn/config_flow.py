@@ -24,7 +24,7 @@ from homeassistant.helpers.selector import (
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
 from .api import StrClient, StrError
-from .const import CONF_KEYS, CONF_PORT, DOMAIN, KEYS
+from .const import CONF_KEYS, CONF_PORT, CONF_TAKEOVER, DOMAIN, KEYS, TAKEOVER_KEYS
 
 
 class StrConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -102,9 +102,13 @@ class StrOptionsFlow(OptionsFlow):
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
-            keys = [k for k in KEYS if k in user_input.get(CONF_KEYS, [])]
-            return self.async_create_entry(data={CONF_KEYS: keys})
-        current = [k for k in self.config_entry.options.get(CONF_KEYS, []) if k in KEYS]
+            takeover = [k for k in TAKEOVER_KEYS if k in user_input.get(CONF_TAKEOVER, [])]
+            # A key Home Assistant takes over has to reach it, picked or not.
+            keys = [k for k in KEYS if k in user_input.get(CONF_KEYS, []) or k in takeover]
+            return self.async_create_entry(data={CONF_KEYS: keys, CONF_TAKEOVER: takeover})
+        options = self.config_entry.options
+        current = [k for k in options.get(CONF_KEYS, []) if k in KEYS]
+        takeover = [k for k in options.get(CONF_TAKEOVER, []) if k in TAKEOVER_KEYS]
         return self.async_show_form(
             step_id="init",
             data_schema=vol.Schema(
@@ -116,7 +120,15 @@ class StrOptionsFlow(OptionsFlow):
                             mode=SelectSelectorMode.LIST,
                             translation_key=CONF_KEYS,
                         )
-                    )
+                    ),
+                    vol.Optional(CONF_TAKEOVER, default=takeover): SelectSelector(
+                        SelectSelectorConfig(
+                            options=list(TAKEOVER_KEYS),
+                            multiple=True,
+                            mode=SelectSelectorMode.LIST,
+                            translation_key=CONF_TAKEOVER,
+                        )
+                    ),
                 }
             ),
         )
