@@ -6,6 +6,7 @@ DOMAIN = "streborn"
 
 CONF_PORT = "port"
 CONF_KEYS = "keys"
+CONF_TAKEOVER = "takeover"
 
 # The remote keys STR can fire a webhook for (internal/webhooks in STR), in the
 # order the options list them, by the names Home Assistant uses for them (event
@@ -27,6 +28,12 @@ KEYS = (
     "aux",
     "power",
 )
+
+# The keys Home Assistant can take over completely: a press of one of them no
+# longer plays what the key holds, only the event fires (STR's replace mode).
+# STR offers that for the preset keys alone; on every other key the speaker's
+# own reaction always runs.
+TAKEOVER_KEYS = ("preset1", "preset2", "preset3", "preset4", "preset5", "preset6")
 
 # STR's id for a key where it differs from the name here.
 STR_KEY = {"thumbs_up": "thumbsUp", "thumbs_down": "thumbsDown", "play_pause": "playPause"}

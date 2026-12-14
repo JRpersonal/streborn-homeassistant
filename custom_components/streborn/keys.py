@@ -17,8 +17,14 @@ Rules, because the speaker's webhook settings belong to the user first:
     and does not fire a webhook for it.
   - Only bindings that point at this entry's webhook are ever changed or
     removed, and removing the integration removes them from every speaker.
-  - Every binding is additional: the speaker still does what the key does
-    (a preset plays, AUX switches over), and the event comes on top.
+  - A binding is additional: the speaker still does what the key does (a
+    preset plays, AUX switches over), and the event comes on top. The
+    exception is a preset key the user hands over to Home Assistant in the
+    options (CONF_TAKEOVER): that one is bound in STR's replace mode, so the
+    press plays nothing and only the event fires, for an automation that
+    starts something else on the speaker (a Music Assistant playlist, #2523
+    in STR). A key that still holds a station keeps it in STR; STR releases
+    after v1.17.3 also stop the speaker from starting that station by itself.
 
 A thumbs key with nothing on it saves or removes the playing Spotify song in
 Liked Songs. Linking it to Home Assistant replaces that, on that speaker.
@@ -43,7 +49,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.network import NoURLAvailableError, get_url
 
 from .api import StrClient, StrError
-from .const import CONF_KEYS, DOMAIN, KEYS, STR_KEY
+from .const import CONF_KEYS, CONF_TAKEOVER, DOMAIN, KEYS, STR_KEY, TAKEOVER_KEYS
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -80,6 +86,10 @@ class KeyLink:
         self.entry = entry
         self.webhook_id: str = entry.data[CONF_WEBHOOK_ID]
         self.keys: list[str] = [k for k in entry.options.get(CONF_KEYS, []) if k in KEYS]
+        # Preset keys whose press only reaches Home Assistant (replace mode).
+        self.takeover: set[str] = {
+            k for k in entry.options.get(CONF_TAKEOVER, []) if k in TAKEOVER_KEYS and k in self.keys
+        }
         # Per speaker (device ID): the keys that are linked, and why the others
         # the user picked are not.
         self.linked: dict[str, list[str]] = {}
@@ -150,7 +160,7 @@ class KeyLink:
             "url": url,
             "body": json.dumps({"key": key, "speaker": device_id}, separators=(",", ":")),
             "content_type": "application/json",
-            "mode": "additional",
+            "mode": "replace" if key in self.takeover else "additional",
         }
 
     async def async_link(self, client: StrClient, device_id: str) -> None:

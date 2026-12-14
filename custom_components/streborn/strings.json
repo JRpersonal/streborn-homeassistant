@@ -72,9 +72,10 @@
     "step": {
       "init": {
         "title": "Remote keys",
-        "description": "Pick the keys of the speakers' remotes whose presses should reach Home Assistant. Every speaker then gets a Remote entity that fires an event for each press, for your automations. The speaker still does what the key does.\n\nA key that already has a webhook of your own, or another job in the ST Reborn app (a group key, sleep, bass or snooze), is left alone and listed as not linked on the Remote entity. A linked thumbs key no longer saves songs to your Spotify Liked Songs on that speaker.",
+        "description": "Pick the keys of the speakers' remotes whose presses should reach Home Assistant. Every speaker then gets a Remote entity that fires an event for each press, for your automations. The speaker still does what the key does, except on the preset keys you hand over to Home Assistant below.\n\nA key that already has a webhook of your own, or another job in the ST Reborn app (a group key, sleep, bass or snooze), is left alone and listed as not linked on the Remote entity. A linked thumbs key no longer saves songs to your Spotify Liked Songs on that speaker.\n\nA preset key handed over to Home Assistant plays nothing when pressed, and only the event fires. That is for an automation that starts something else on the speaker, such as a Music Assistant playlist. A station saved on the key stays in ST Reborn.",
         "data": {
-          "keys": "Keys"
+          "keys": "Keys",
+          "takeover": "Preset keys Home Assistant takes over"
         }
       }
     }
@@ -95,6 +96,16 @@
         "preset6": "Preset 6",
         "aux": "AUX",
         "power": "Power"
+      }
+    },
+    "takeover": {
+      "options": {
+        "preset1": "Preset 1",
+        "preset2": "Preset 2",
+        "preset3": "Preset 3",
+        "preset4": "Preset 4",
+        "preset5": "Preset 5",
+        "preset6": "Preset 6"
       }
     }
   },
