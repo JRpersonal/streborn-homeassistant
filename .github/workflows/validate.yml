@@ -23,9 +23,6 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          # The brands check needs the logo in home-assistant/brands, which
-          # comes with the submission to the HACS default list.
-          ignore: brands
 
   python:
     runs-on: ubuntu-latest
