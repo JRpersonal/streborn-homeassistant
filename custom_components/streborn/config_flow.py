@@ -24,7 +24,7 @@ from homeassistant.helpers.selector import (
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
 from .api import StrClient, StrError
-from .const import CONF_KEYS, CONF_PORT, CONF_TAKEOVER, DOMAIN, KEYS, TAKEOVER_KEYS
+from .const import CONF_KEYS, CONF_PORT, CONF_TAKEOVER, DOMAIN, KEYS, STR_URL, TAKEOVER_KEYS
 
 
 class StrConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -64,19 +64,43 @@ class StrConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="user",
             data_schema=vol.Schema({vol.Required(CONF_HOST): str}),
             errors=errors,
+            description_placeholders={"url": STR_URL},
         )
 
     async def async_step_zeroconf(self, discovery_info: ZeroconfServiceInfo) -> ConfigFlowResult:
         # Any SoundTouch speaker announces _soundtouch._tcp; only one that runs
-        # STR answers the agent's version call, so a stock speaker is ignored.
+        # STR answers the agent's version call. A speaker without STR is not
+        # dropped silently: whoever installs this integration wants STR on
+        # their speakers, so it is offered with the steps to install STR first.
+        host = str(discovery_info.ip_address)
+        try:
+            await self._probe(host)
+        except StrError:
+            return await self._needs_str(discovery_info, host)
         await self.async_set_unique_id(DOMAIN)
         self._abort_if_unique_id_configured()
-        try:
-            await self._probe(str(discovery_info.ip_address))
-        except StrError:
-            return self.async_abort(reason="not_str")
         self.context["title_placeholders"] = {"name": self._name}
         return await self.async_step_confirm()
+
+    async def _needs_str(self, discovery_info: ZeroconfServiceInfo, host: str) -> ConfigFlowResult:
+        # Its own unique id per speaker, so the card can be ignored speaker by
+        # speaker and never blocks the discovery of a speaker that runs STR.
+        props = discovery_info.properties or {}
+        mac = str(props.get("MAC") or props.get("mac") or "").lower()
+        await self.async_set_unique_id(f"needs_str_{mac or host}")
+        self._abort_if_unique_id_configured()
+        name = discovery_info.name.split("._", 1)[0] if discovery_info.name else host
+        self._name = name
+        self.context["title_placeholders"] = {"name": name}
+        return await self.async_step_needs_str()
+
+    async def async_step_needs_str(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            return self.async_abort(reason="not_str")
+        return self.async_show_form(
+            step_id="needs_str",
+            description_placeholders={"name": self._name or "", "url": STR_URL},
+        )
 
     async def async_step_confirm(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:

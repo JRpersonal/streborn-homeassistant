@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "ST Reborn",
-        "description": "Gib die Adresse eines Lautsprechers ein, auf dem ST Reborn läuft. Die anderen Lautsprecher bei dir zu Hause werden darüber gefunden.",
+        "description": "Auf deinen Lautsprechern muss zuerst ST Reborn laufen. Installiere es mit der kostenlosen ST Reborn App von [{url}]({url}) auf einem Computer im selben Netzwerk und komm dann hierher zurück.\n\nGib die Adresse eines Lautsprechers ein, auf dem ST Reborn läuft. Die anderen Lautsprecher bei dir zu Hause werden darüber gefunden.",
         "data": {
           "host": "Adresse des Lautsprechers"
         },
@@ -14,14 +14,18 @@
       },
       "confirm": {
         "description": "{name} und alle anderen ST Reborn Lautsprecher hinzufügen, die er kennt?"
+      },
+      "needs_str": {
+        "title": "{name} braucht zuerst ST Reborn",
+        "description": "{name} ist ein SoundTouch ohne ST Reborn, deshalb kann Home Assistant ihn noch nicht hinzufügen.\n\n1. Lade die kostenlose ST Reborn App von [{url}]({url}) auf einen Computer im selben Netzwerk.\n2. Öffne sie und installiere ST Reborn auf dem Lautsprecher, die App führt dich durch.\n3. Komm dann hierher zurück: Der Lautsprecher taucht wieder auf, diesmal mit ST Reborn, und lässt sich hinzufügen.\n\nAbsenden schließt diesen Hinweis. Wenn du ihn für diesen Lautsprecher nicht mehr sehen willst, wähle Ignorieren."
       }
     },
     "error": {
-      "cannot_connect": "Unter dieser Adresse antwortet kein ST Reborn Lautsprecher. Ein SoundTouch ohne ST Reborn lässt sich hier nicht hinzufügen."
+      "cannot_connect": "Unter dieser Adresse antwortet kein ST Reborn Lautsprecher. Ein SoundTouch braucht zuerst ST Reborn, installiert mit der kostenlosen ST Reborn App von st-reborn.de."
     },
     "abort": {
       "already_configured": "ST Reborn ist schon eingerichtet. Neue Lautsprecher kommen innerhalb von zehn Minuten von selbst dazu.",
-      "not_str": "Auf diesem SoundTouch läuft kein ST Reborn."
+      "not_str": "Auf diesem SoundTouch läuft noch kein ST Reborn. Installiere es mit der kostenlosen ST Reborn App von st-reborn.de und füge den Lautsprecher dann hier hinzu."
     }
   },
   "services": {

@@ -2,6 +2,12 @@
 
 Your SoundTouch speakers running [ST Reborn (STR)](https://github.com/JRpersonal/streborn) as media players in Home Assistant, set up without YAML.
 
+## Before you start: ST Reborn on the speakers
+
+This integration only talks to speakers that already run ST Reborn. Install it first with the free ST Reborn app from [st-reborn.de](https://st-reborn.de) on a computer in the same network as your speakers; the app finds them and puts ST Reborn on each one. Then add the integration here.
+
+A SoundTouch speaker without ST Reborn still shows up under Discovered, as "needs ST Reborn first", with these steps. Choose Ignore on it if you don't want ST Reborn on that speaker.
+
 ## What you get
 
 One media player per speaker, found from a single address: STR speakers know each other, and a speaker added later turns up within ten minutes.
