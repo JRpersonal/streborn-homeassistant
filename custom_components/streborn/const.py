@@ -67,3 +67,7 @@ SERVICE_ADD_FAVOURITE = "add_favourite"
 SERVICE_PLAY_URL = "play_url"
 
 RADIO_BROWSER_API = "https://all.api.radio-browser.info/json/stations/byuuid/"
+
+# Where ST Reborn itself comes from: the speakers need it before this
+# integration can add them.
+STR_URL = "https://st-reborn.de"

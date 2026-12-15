@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "ST Reborn",
-        "description": "Enter the address of one speaker that runs ST Reborn. The other speakers in your home are found from it.",
+        "description": "ST Reborn has to run on your speakers first. Install it with the free ST Reborn app from [{url}]({url}) on a computer in the same network, then come back here.\n\nEnter the address of one speaker that runs ST Reborn. The other speakers in your home are found from it.",
         "data": {
           "host": "Speaker address"
         },
@@ -14,14 +14,18 @@
       },
       "confirm": {
         "description": "Add {name} and every other ST Reborn speaker it knows?"
+      },
+      "needs_str": {
+        "title": "{name} needs ST Reborn first",
+        "description": "{name} is a SoundTouch speaker without ST Reborn, so Home Assistant cannot add it yet.\n\n1. Download the free ST Reborn app from [{url}]({url}) on a computer in the same network.\n2. Open it and install ST Reborn on the speaker, the app guides you through it.\n3. Come back here: the speaker then shows up again as ST Reborn and can be added.\n\nSubmit closes this note. To stop seeing it for this speaker, choose Ignore."
       }
     },
     "error": {
-      "cannot_connect": "No ST Reborn speaker answers at that address. A SoundTouch speaker without ST Reborn installed cannot be added here."
+      "cannot_connect": "No ST Reborn speaker answers at that address. A SoundTouch speaker needs ST Reborn installed first, with the free ST Reborn app from st-reborn.de."
     },
     "abort": {
       "already_configured": "ST Reborn is already set up. New speakers are added on their own within ten minutes.",
-      "not_str": "This SoundTouch speaker does not run ST Reborn."
+      "not_str": "This SoundTouch speaker does not run ST Reborn yet. Install it with the free ST Reborn app from st-reborn.de, then add the speaker here."
     }
   },
   "services": {
