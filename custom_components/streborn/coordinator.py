@@ -238,7 +238,7 @@ class StrHousehold:
         if self.keys is None:
             return
         for spk in speakers if speakers is not None else list(self.speakers.values()):
-            await self.keys.async_link(spk.client, spk.device_id)
+            await self.keys.async_link(spk.client, spk.device_id, spk.speaker_name)
 
     @callback
     def async_add_listener(self, cb: Callable[[list[StrSpeaker]], None]) -> None:
