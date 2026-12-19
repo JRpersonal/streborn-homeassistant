@@ -28,6 +28,13 @@ Rules, because the speaker's webhook settings belong to the user first:
 
 A thumbs key with nothing on it saves or removes the playing Spotify song in
 Liked Songs. Linking it to Home Assistant replaces that, on that speaker.
+
+Every binding carries a note that says what it is for (STR shows it beside the
+key in the app's webhook overview), so the user knows where a webhook they did
+not set up comes from. A note the user wrote over it in the app is kept. STR
+releases from before notes ignore the field; to spare them a write on every
+pass, a binding that differs only in its missing note is written once per
+Home Assistant start.
 """
 
 from __future__ import annotations
@@ -35,6 +42,7 @@ from __future__ import annotations
 import ipaddress
 import json
 import logging
+import unicodedata
 from typing import Any
 from urllib.parse import urlparse, urlunparse
 
@@ -71,6 +79,52 @@ def signal_linked(device_id: str) -> str:
     return f"{DOMAIN}_keys_linked_{device_id.upper()}"
 
 
+# STR keeps at most this many characters of a note (webhooks.NoteMaxRunes).
+NOTE_MAX = 120
+NOTE_TAKEOVER = "Home Assistant takes over this key (plays nothing itself)"
+_NOTE_EVENT_PREFIX = "Home Assistant: fires the "
+
+
+def sanitize_note(text: str) -> str:
+    """STR's SanitizeNote: the note exactly as the speaker will keep it.
+
+    Comparing with what the speaker answers only works on the cleaned text: a
+    speaker name with a line break or an angle bracket would otherwise look
+    changed on every pass.
+    """
+    out: list[str] = []
+    space = False
+    for ch in text:
+        if ch in "<>":
+            continue
+        cat = unicodedata.category(ch)
+        if ch.isspace() or cat == "Cc":
+            space = True
+            continue
+        if cat == "Cf":
+            continue
+        if space and out:
+            if len(out) + 1 >= NOTE_MAX:
+                break
+            out.append(" ")
+        space = False
+        if len(out) >= NOTE_MAX:
+            break
+        out.append(ch)
+    return "".join(out)
+
+
+def _own_note(note: str) -> bool:
+    """Whether a note on a binding is one this integration wrote."""
+    return note == NOTE_TAKEOVER or note.startswith(_NOTE_EVENT_PREFIX)
+
+
+def _without_note(action: Any) -> Any:
+    if not isinstance(action, dict):
+        return action
+    return {k: v for k, v in action.items() if k != "note"}
+
+
 def _configured(action: Any) -> bool:
     """Whether a webhook entry on the speaker holds somebody's setting."""
     if not isinstance(action, dict):
@@ -94,6 +148,10 @@ class KeyLink:
         # the user picked are not.
         self.linked: dict[str, list[str]] = {}
         self.not_linked: dict[str, dict[str, str]] = {}
+        # (device ID, STR key id) whose note was written since this start. A
+        # speaker that answers without the note is asked once, not every pass:
+        # an STR release from before notes never keeps one.
+        self._note_written: set[tuple[str, str]] = set()
 
     @property
     def marker(self) -> str:
@@ -152,7 +210,13 @@ class KeyLink:
             parsed = parsed._replace(netloc=netloc)
         return urlunparse(parsed._replace(path=self.marker, params="", query="", fragment=""))
 
-    def _action(self, url: str, key: str, device_id: str) -> dict[str, Any]:
+    def _note(self, key: str, name: str) -> str:
+        """What the binding of key says it does, in STR's webhook overview."""
+        if key in self.takeover:
+            return NOTE_TAKEOVER
+        return sanitize_note(f"{_NOTE_EVENT_PREFIX}{key} event of {name or 'this speaker'} for automations")
+
+    def _action(self, url: str, key: str, device_id: str, name: str = "") -> dict[str, Any]:
         return {
             "enabled": True,
             "type": "http",
@@ -161,9 +225,10 @@ class KeyLink:
             "body": json.dumps({"key": key, "speaker": device_id}, separators=(",", ":")),
             "content_type": "application/json",
             "mode": "replace" if key in self.takeover else "additional",
+            "note": self._note(key, name),
         }
 
-    async def async_link(self, client: StrClient, device_id: str) -> None:
+    async def async_link(self, client: StrClient, device_id: str, name: str = "") -> None:
         """Bring one speaker's key bindings in line with the options."""
         url = await self.hook_url() if self.keys else None
         try:
@@ -191,6 +256,7 @@ class KeyLink:
         linked: list[str] = []
         not_linked: dict[str, str] = {}
         changed = False
+        notes: list[tuple[str, str]] = []
 
         for key in KEYS:
             sid = STR_KEY.get(key, key)
@@ -209,10 +275,19 @@ class KeyLink:
                 elif taken_by_action.get(sid):
                     reason = NOT_LINKED_KEY_ACTION
             if key in self.keys and reason is None:
-                want = self._action(url, key, device_id)
-                if cur != want:
+                want = self._action(url, key, device_id, name)
+                cur_note = (cur.get("note") or "") if isinstance(cur, dict) else ""
+                if cur_note and not _own_note(cur_note):
+                    # The user wrote over it in the ST Reborn app: theirs.
+                    want["note"] = cur_note
+                if _without_note(cur) != _without_note(want):
                     buttons[sid] = want
                     changed = True
+                elif cur_note != want["note"] and (cur_note or (device_id, sid) not in self._note_written):
+                    buttons[sid] = want
+                    changed = True
+                if buttons.get(sid) is want:
+                    notes.append((device_id, sid))
                 linked.append(key)
                 continue
             if reason:
@@ -231,6 +306,8 @@ class KeyLink:
                 _LOGGER.warning("remote keys: could not save the keys on %s: %s", device_id, err)
                 linked = []
                 not_linked = {k: NOT_LINKED_UNREACHABLE for k in self.keys}
+            else:
+                self._note_written.update(notes)
         self.linked[device_id] = linked
         self.not_linked[device_id] = not_linked
         async_dispatcher_send(self.hass, signal_linked(device_id))

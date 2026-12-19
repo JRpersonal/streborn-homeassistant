@@ -34,6 +34,8 @@ What the integration does on the speakers: it points the picked keys at a webhoo
 
 Such keys are listed with the reason in the Remote entity's `not_linked` attribute. Keys you take out of the selection, and all keys when you remove the integration, are taken off the speakers again.
 
+Each key the integration links carries a note in ST Reborn's webhook settings ("Home Assistant: fires the thumbs_up event of Living Room for automations", or for a key Home Assistant takes over, "Home Assistant takes over this key"), so the ST Reborn app shows where that webhook comes from. Notes need an ST Reborn release that has them; older releases ignore the note. A note you write over it in the app stays.
+
 A thumbs key with nothing on it saves the playing Spotify song to your Liked Songs (thumbs down removes it). Linking it to Home Assistant replaces that on the speaker.
 
 The speakers have to reach Home Assistant on your network: the integration uses its local address (Settings, System, Network).
