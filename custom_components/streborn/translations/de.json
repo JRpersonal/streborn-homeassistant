@@ -24,6 +24,7 @@
       "cannot_connect": "Unter dieser Adresse antwortet kein ST Reborn Lautsprecher. Ein SoundTouch braucht zuerst ST Reborn, installiert mit der kostenlosen ST Reborn App von st-reborn.de."
     },
     "abort": {
+      "cannot_connect": "Der Lautsprecher hat gerade nicht geantwortet. Home Assistant bietet ihn wieder an, sobald er erreichbar ist.",
       "already_configured": "ST Reborn ist schon eingerichtet. Neue Lautsprecher kommen innerhalb von zehn Minuten von selbst dazu.",
       "not_str": "Auf diesem SoundTouch läuft noch kein ST Reborn. Installiere es mit der kostenlosen ST Reborn App von st-reborn.de und füge den Lautsprecher dann hier hinzu."
     }

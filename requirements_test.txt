@@ -1,0 +1,6 @@
+# Home Assistant's test harness for custom integrations. Pinned together: the
+# harness patches habluetooth.util.recover_adapter, which newer habluetooth
+# releases no longer have, and pip does not apply Home Assistant's own pin
+# (habluetooth 7.1.2 in 2026.10.4) on its own. Bump both at once.
+pytest-homeassistant-custom-component==0.13.375
+habluetooth==7.1.2
