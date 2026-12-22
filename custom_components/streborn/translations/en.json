@@ -24,6 +24,7 @@
       "cannot_connect": "No ST Reborn speaker answers at that address. A SoundTouch speaker needs ST Reborn installed first, with the free ST Reborn app from st-reborn.de."
     },
     "abort": {
+      "cannot_connect": "The speaker did not answer just now. Home Assistant offers it again once it is reachable.",
       "already_configured": "ST Reborn is already set up. New speakers are added on their own within ten minutes.",
       "not_str": "This SoundTouch speaker does not run ST Reborn yet. Install it with the free ST Reborn app from st-reborn.de, then add the speaker here."
     }

@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from typing import Any
 
+import asyncio
+import re
+
 import voluptuous as vol
 
 from homeassistant.components import webhook
@@ -23,8 +26,17 @@ from homeassistant.helpers.selector import (
 )
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
-from .api import StrClient, StrError
+from .api import NoAgentError, StrClient, StrError
 from .const import CONF_KEYS, CONF_PORT, CONF_TAKEOVER, DOMAIN, KEYS, STR_URL, TAKEOVER_KEYS
+
+# The service only an STR agent announces. A speaker found through it runs STR,
+# whatever a probe right then says.
+STR_SERVICE = "_streborn._tcp.local."
+
+# A discovered speaker that does not answer like STR is asked once more after
+# this pause before it is offered as one without STR: one lost answer, or an
+# agent busy for a moment, must not turn an STR speaker into a stock one.
+PROBE_RETRY_DELAY = 2.0
 
 
 class StrConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -73,14 +85,56 @@ class StrConfigFlow(ConfigFlow, domain=DOMAIN):
         # dropped silently: whoever installs this integration wants STR on
         # their speakers, so it is offered with the steps to install STR first.
         host = str(discovery_info.ip_address)
+        # A speaker the set-up household already has is done with, whatever it
+        # answers right now: never probe it, never offer it again (#9).
+        if self._hub_knows(discovery_info, host):
+            return self.async_abort(reason="already_configured")
         try:
             await self._probe(host)
-        except StrError:
-            return await self._needs_str(discovery_info, host)
+        except StrError as first:
+            if discovery_info.type == STR_SERVICE:
+                # Only the agent announces this service: STR runs there and
+                # just did not answer. Discovery offers it again later.
+                return self.async_abort(reason="cannot_connect")
+            await asyncio.sleep(PROBE_RETRY_DELAY)
+            try:
+                await self._probe(host)
+            except NoAgentError:
+                if not isinstance(first, NoAgentError):
+                    return self.async_abort(reason="cannot_connect")
+                return await self._needs_str(discovery_info, host)
+            except StrError:
+                # Nothing answered at all, so nothing is known about the
+                # speaker: asleep, off the network, or a lost packet.
+                return self.async_abort(reason="cannot_connect")
         await self.async_set_unique_id(DOMAIN)
         self._abort_if_unique_id_configured()
         self.context["title_placeholders"] = {"name": self._name}
         return await self.async_step_confirm()
+
+    @callback
+    def _hub_knows(self, discovery_info: ZeroconfServiceInfo, host: str) -> bool:
+        """Whether the configured household already has this speaker.
+
+        Matched by address (the hub's own speaker and every speaker it found
+        through the peer list) and by the ids the announcement carries: STR's
+        deviceID and boxDeviceID, or the MAC a stock SoundTouch record names.
+        """
+        props = discovery_info.properties or {}
+        ids = {
+            _norm_id(props.get(key))
+            for key in ("deviceID", "boxDeviceID", "MAC", "mac")
+        } - {""}
+        for entry in self._async_current_entries(include_ignore=False):
+            if entry.unique_id != DOMAIN:
+                continue
+            if entry.data.get(CONF_HOST) == host:
+                return True
+            household = getattr(entry, "runtime_data", None)
+            for device_id, speaker in getattr(household, "speakers", {}).items():
+                if speaker.host == host or _norm_id(device_id) in ids:
+                    return True
+        return False
 
     async def _needs_str(self, discovery_info: ZeroconfServiceInfo, host: str) -> ConfigFlowResult:
         # Its own unique id per speaker, so the card can be ignored speaker by
@@ -119,6 +173,11 @@ class StrConfigFlow(ConfigFlow, domain=DOMAIN):
                 CONF_WEBHOOK_ID: webhook.async_generate_id(),
             },
         )
+
+
+def _norm_id(value: Any) -> str:
+    """A device id or MAC without separators, upper case: 'aa:bb:..' is 'AABB..'."""
+    return re.sub(r"[\s:.-]", "", str(value or "")).upper()
 
 
 class StrOptionsFlow(OptionsFlow):
