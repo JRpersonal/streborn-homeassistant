@@ -72,6 +72,10 @@ Use your speaker's Remote entity and its Music Assistant player in place of the 
 
 This needs an ST Reborn release newer than v1.17.3 on the speakers. With v1.17.3 or older, the speaker still starts what the key holds by itself: a station saved on the key plays, and the speaker's own start can stop what the automation plays right after the press.
 
+## Preset keys on a touch screen
+
+The community plugin [tessera-str-presets](https://github.com/andyrichter/tessera-str-presets) puts the preset keys of a speaker on a touch screen running [Tessera](https://github.com/MaxGramser/tessera-plugins), with volume and play/pause below. It uses the media player this integration creates. Questions and screenshots: [discussion #2787](https://github.com/JRpersonal/streborn/discussions/2787).
+
 ## Install
 
 1. In HACS, add this repository as a custom repository of type "Integration", then install "ST Reborn". Or copy `custom_components/streborn` into your Home Assistant's `custom_components` folder.
