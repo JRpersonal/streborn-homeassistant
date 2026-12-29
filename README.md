@@ -78,7 +78,7 @@ The community plugin [tessera-str-presets](https://github.com/andyrichter/tesser
 
 ## Install
 
-1. In HACS, add this repository as a custom repository of type "Integration", then install "ST Reborn". Or copy `custom_components/streborn` into your Home Assistant's `custom_components` folder.
+1. Open HACS, search for "ST Reborn" and download it. If you added this repository by hand as a custom repository before, nothing changes for you, updates keep coming. Without HACS, copy `custom_components/streborn` into your Home Assistant's `custom_components` folder.
 2. Restart Home Assistant.
 3. Settings, Devices and services, Add integration, "ST Reborn". Enter the address of one speaker (the ST Reborn app shows it under Settings). A SoundTouch speaker on your network can also be offered for setup automatically.
 
