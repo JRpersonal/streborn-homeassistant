@@ -1,0 +1,143 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "ST Reborn",
+        "description": "Na vašich reproduktorech musí nejdřív běžet ST Reborn. Nainstalujte ho bezplatnou aplikací ST Reborn z [{url}]({url}) na počítači ve stejné síti a pak se sem vraťte.\n\nZadejte adresu jednoho reproduktoru, na kterém ST Reborn běží. Ostatní reproduktory u vás doma se najdou přes něj.",
+        "data": {
+          "host": "Adresa reproduktoru"
+        },
+        "data_description": {
+          "host": "IP adresa reproduktoru, například 192.168.1.20. Aplikace ST Reborn ji ukazuje v Nastavení."
+        }
+      },
+      "confirm": {
+        "description": "Přidat {name} a všechny další reproduktory s ST Reborn, které zná?"
+      },
+      "needs_str": {
+        "title": "{name} nejdřív potřebuje ST Reborn",
+        "description": "{name} je reproduktor SoundTouch bez ST Reborn, proto ho Home Assistant zatím nemůže přidat.\n\n1. Stáhněte si bezplatnou aplikaci ST Reborn z [{url}]({url}) do počítače ve stejné síti.\n2. Otevřete ji a nainstalujte ST Reborn na reproduktor, aplikace vás provede.\n3. Vraťte se sem: reproduktor se znovu objeví, tentokrát s ST Reborn, a půjde přidat.\n\nOdesláním toto upozornění zavřete. Pokud ho u tohoto reproduktoru už nechcete vidět, zvolte Ignorovat."
+      }
+    },
+    "error": {
+      "cannot_connect": "Na této adrese neodpovídá žádný reproduktor s ST Reborn. Na SoundTouch je nejdřív potřeba nainstalovat ST Reborn bezplatnou aplikací ST Reborn z st-reborn.de."
+    },
+    "abort": {
+      "cannot_connect": "Reproduktor teď neodpověděl. Jakmile bude dostupný, Home Assistant ho znovu nabídne.",
+      "already_configured": "ST Reborn už je nastavený. Nové reproduktory se přidají samy do deseti minut.",
+      "not_str": "Na tomto reproduktoru SoundTouch zatím ST Reborn neběží. Nainstalujte ho bezplatnou aplikací ST Reborn z st-reborn.de a pak reproduktor přidejte tady."
+    }
+  },
+  "services": {
+    "save_preset": {
+      "name": "Uložit na tlačítko předvolby",
+      "description": "Uloží to, co reproduktor právě hraje, na tlačítko předvolby.",
+      "fields": {
+        "slot": {
+          "name": "Tlačítko",
+          "description": "1 až 6 jsou tlačítka reproduktoru, 7 až 12 druhá řada (dvojí stisk)."
+        }
+      }
+    },
+    "add_favourite": {
+      "name": "Přidat stanici k oblíbeným",
+      "description": "Přidá vlastní adresu streamu do oblíbených ST Reborn na všech reproduktorech a v aplikaci.",
+      "fields": {
+        "name": {
+          "name": "Název",
+          "description": "Pod tímto názvem se stanice zobrazí."
+        },
+        "url": {
+          "name": "Adresa streamu",
+          "description": "Adresa streamu začínající http nebo https."
+        }
+      }
+    },
+    "play_url": {
+      "name": "Přehrát stream",
+      "description": "Přehraje na reproduktoru libovolný stream internetového rádia.",
+      "fields": {
+        "url": {
+          "name": "Adresa streamu",
+          "description": "Adresa streamu začínající http nebo https."
+        },
+        "title": {
+          "name": "Titulek",
+          "description": "Název, který reproduktor zobrazí."
+        },
+        "codec": {
+          "name": "Kodek",
+          "description": "MP3, AAC nebo AAC+. Stream AAC+ spuštěný bez tohoto údaje může zůstat němý."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Tlačítka dálkového ovladače",
+        "description": "Vyberte tlačítka dálkových ovladačů, jejichž stisk má dorazit do Home Assistantu. Každý reproduktor pak dostane entitu Dálkový ovladač, která při každém stisku vyvolá událost pro vaše automatizace. Reproduktor dál dělá to, co tlačítko dělá běžně, kromě předvoleb, které níže předáte Home Assistantu.\n\nTlačítko, které už má vlastní webhook nebo jinou funkci v aplikaci ST Reborn (tlačítko skupiny, časovač vypnutí, basy nebo odložení budíku), zůstane beze změny a entita ho uvádí jako nepropojené. Propojené tlačítko s palcem už na tomto reproduktoru neukládá skladby do vašich oblíbených skladeb na Spotify.\n\nPředvolba předaná Home Assistantu po stisku nic nepřehraje, vyvolá se jen událost. To se hodí pro automatizaci, která na reproduktoru spustí něco jiného, například playlist z Music Assistant. Stanice uložená na tlačítku v ST Reborn zůstane.",
+        "data": {
+          "keys": "Tlačítka",
+          "takeover": "Předvolby, které převezme Home Assistant"
+        }
+      }
+    }
+  },
+  "selector": {
+    "keys": {
+      "options": {
+        "thumbs_up": "Palec nahoru",
+        "thumbs_down": "Palec dolů",
+        "prev": "Předchozí",
+        "next": "Další",
+        "play_pause": "Přehrát/Pozastavit",
+        "preset1": "Předvolba 1",
+        "preset2": "Předvolba 2",
+        "preset3": "Předvolba 3",
+        "preset4": "Předvolba 4",
+        "preset5": "Předvolba 5",
+        "preset6": "Předvolba 6",
+        "aux": "AUX",
+        "power": "Zapnout/Vypnout"
+      }
+    },
+    "takeover": {
+      "options": {
+        "preset1": "Předvolba 1",
+        "preset2": "Předvolba 2",
+        "preset3": "Předvolba 3",
+        "preset4": "Předvolba 4",
+        "preset5": "Předvolba 5",
+        "preset6": "Předvolba 6"
+      }
+    }
+  },
+  "entity": {
+    "event": {
+      "remote": {
+        "name": "Dálkový ovladač",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "thumbs_up": "Palec nahoru",
+              "thumbs_down": "Palec dolů",
+              "prev": "Předchozí",
+              "next": "Další",
+              "play_pause": "Přehrát/Pozastavit",
+              "preset1": "Předvolba 1",
+              "preset2": "Předvolba 2",
+              "preset3": "Předvolba 3",
+              "preset4": "Předvolba 4",
+              "preset5": "Předvolba 5",
+              "preset6": "Předvolba 6",
+              "aux": "AUX",
+              "power": "Zapnout/Vypnout"
+            }
+          }
+        }
+      }
+    }
+  }
+}
