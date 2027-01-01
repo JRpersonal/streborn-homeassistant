@@ -13,20 +13,20 @@
         }
       },
       "confirm": {
-        "description": "Přidat {name} a všechny další reproduktory s ST Reborn, které zná?"
+        "description": "Přidat {name} a všechny další reproduktory se ST Reborn, které zná?"
       },
       "needs_str": {
         "title": "{name} nejdřív potřebuje ST Reborn",
-        "description": "{name} je reproduktor SoundTouch bez ST Reborn, proto ho Home Assistant zatím nemůže přidat.\n\n1. Stáhněte si bezplatnou aplikaci ST Reborn z [{url}]({url}) do počítače ve stejné síti.\n2. Otevřete ji a nainstalujte ST Reborn na reproduktor, aplikace vás provede.\n3. Vraťte se sem: reproduktor se znovu objeví, tentokrát s ST Reborn, a půjde přidat.\n\nOdesláním toto upozornění zavřete. Pokud ho u tohoto reproduktoru už nechcete vidět, zvolte Ignorovat."
+        "description": "{name} je reproduktor SoundTouch bez ST Reborn, proto ho Home Assistant zatím nemůže přidat.\n\n1. Stáhněte si bezplatnou aplikaci ST Reborn z [{url}]({url}) do počítače ve stejné síti.\n2. Otevřete ji a nainstalujte ST Reborn na reproduktor, aplikace vás provede.\n3. Vraťte se sem: reproduktor se znovu objeví, tentokrát se ST Reborn, a půjde přidat.\n\nOdesláním toto upozornění zavřete. Pokud ho u tohoto reproduktoru už nechcete vidět, zvolte Ignorovat."
       }
     },
     "error": {
-      "cannot_connect": "Na této adrese neodpovídá žádný reproduktor s ST Reborn. Na SoundTouch je nejdřív potřeba nainstalovat ST Reborn bezplatnou aplikací ST Reborn z st-reborn.de."
+      "cannot_connect": "Na této adrese neodpovídá žádný reproduktor se ST Reborn. Na reproduktor SoundTouch nejdřív nainstalujte ST Reborn, a to bezplatnou aplikací ze st-reborn.de."
     },
     "abort": {
       "cannot_connect": "Reproduktor teď neodpověděl. Jakmile bude dostupný, Home Assistant ho znovu nabídne.",
       "already_configured": "ST Reborn už je nastavený. Nové reproduktory se přidají samy do deseti minut.",
-      "not_str": "Na tomto reproduktoru SoundTouch zatím ST Reborn neběží. Nainstalujte ho bezplatnou aplikací ST Reborn z st-reborn.de a pak reproduktor přidejte tady."
+      "not_str": "Na tomto reproduktoru SoundTouch zatím ST Reborn neběží. Nainstalujte ho bezplatnou aplikací ST Reborn ze st-reborn.de a pak reproduktor přidejte tady."
     }
   },
   "services": {
@@ -63,7 +63,7 @@
           "description": "Adresa streamu začínající http nebo https."
         },
         "title": {
-          "name": "Titulek",
+          "name": "Název",
           "description": "Název, který reproduktor zobrazí."
         },
         "codec": {
